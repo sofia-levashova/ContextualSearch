@@ -1,0 +1,325 @@
+﻿@using ContextualSearch.Helpers
+@model ContextualSearch.Models.SearchViewModel
+
+@{
+    ViewData["Title"] = "Контекстуальний пошук";
+    int resultNumber = 0;
+}
+
+<div class="search-container">
+
+    <div class="search-header">
+
+        <p class="search-label">
+            CONTEXTUAL SEARCH SYSTEM
+        </p>
+
+        <h1>Контекстуальний пошук інформації</h1>
+
+        <p class="search-description">
+            Інтелектуальна система пошуку текстових повідомлень
+            на основі їхнього семантичного представлення.
+        </p>
+
+    </div>
+
+    <form method="get"
+          asp-controller="Home"
+          asp-action="Index"
+          class="search-panel">
+
+        <div class="search-form">
+
+            <input type="text"
+                   name="query"
+                   value="@Model.Query"
+                   placeholder="Введіть пошуковий запит..."
+                   class="search-input"
+                   required />
+
+            <select name="searchMethod"
+                    class="search-method">
+
+                <option value="MiniLM"
+                        selected="@(Model.SearchMethod == "MiniLM")">
+                    MiniLM
+                </option>
+
+                <option value="TF-IDF"
+                        selected="@(Model.SearchMethod == "TF-IDF")">
+                    TF-IDF
+                </option>
+
+                <option value="E5-small"
+                        selected="@(Model.SearchMethod == "E5-small")">
+                    E5-small
+                </option>
+
+                <option value="E5-base"
+                        selected="@(Model.SearchMethod == "E5-base")">
+                    E5-base
+                </option>
+
+                <option value="BGE-M3"
+                        selected="@(Model.SearchMethod == "BGE-M3")">
+                    BGE-M3
+                </option>
+
+            </select>
+
+            <button type="submit" class="search-button">
+                Знайти
+            </button>
+
+        </div>
+
+        <!-- Фільтри пошуку -->
+
+        <div class="search-filters">
+
+            <div class="filters-header">
+
+                <h3>Фільтри пошуку</h3>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   asp-route-query="@Model.Query"
+                   asp-route-searchMethod="@Model.SearchMethod"
+                   class="reset-filters">
+                    Скинути фільтри
+                </a>
+
+            </div>
+
+            <div class="filters-grid">
+
+                <div class="filter-group">
+
+                    <label for="source">
+                        Джерело інформації
+                    </label>
+
+                    <select id="source"
+                            name="source"
+                            class="filter-input">
+
+                        <option value="">
+                            Усі джерела
+                        </option>
+
+                        @foreach (var source in Model.AvailableSources)
+                        {
+                            <option value="@source"
+                                    selected="@(Model.Source == source)">
+                                @source
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="filter-group">
+
+                    <label for="dateFrom">
+                        Дата від
+                    </label>
+
+                    <input type="date"
+                           id="dateFrom"
+                           name="dateFrom"
+                           value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                           class="filter-input" />
+
+                </div>
+
+                <div class="filter-group">
+
+                    <label for="dateTo">
+                        Дата до
+                    </label>
+
+                    <input type="date"
+                           id="dateTo"
+                           name="dateTo"
+                           value="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                           class="filter-input" />
+
+                </div>
+
+                <div class="filter-group">
+
+                    <label for="topK">
+                        Кількість результатів
+                    </label>
+
+                    <input type="number"
+                           id="topK"
+                           name="topK"
+                           value="@Model.TopK"
+                           min="1"
+                           max="100"
+                           step="1"
+                           class="filter-input"
+                           required />
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- Результати пошуку -->
+
+    <section class="results-section">
+
+        <div class="results-title">
+
+            <h2>Результати пошуку</h2>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Query)
+                        && string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <span>Відображено: @Model.TotalCount</span>
+            }
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Query)
+                && string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <p class="search-statistics">
+                Метод: @Model.SearchMethod
+                | Час пошуку:
+                @Model.SearchTimeMs.ToString("F2") мс
+            </p>
+        }
+
+        <!-- Активні фільтри -->
+        @if (!string.IsNullOrWhiteSpace(Model.Source)
+                || Model.DateFrom.HasValue
+                || Model.DateTo.HasValue)
+        {
+            <div class="active-filters">
+
+                <span>Активні фільтри:</span>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Source))
+                {
+                    <span class="filter-tag">
+                        Джерело: @Model.Source
+                    </span>
+                }
+
+                @if (Model.DateFrom.HasValue)
+                {
+                    <span class="filter-tag">
+                        Від: @Model.DateFrom.Value.ToString("dd.MM.yyyy")
+                    </span>
+                }
+
+                @if (Model.DateTo.HasValue)
+                {
+                    <span class="filter-tag">
+                        До: @Model.DateTo.Value.ToString("dd.MM.yyyy")
+                    </span>
+                }
+
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="empty-results">
+                @Model.ErrorMessage
+            </div>
+        }
+        else if (string.IsNullOrWhiteSpace(Model.Query))
+        {
+            <div class="empty-results">
+                Введіть пошуковий запит, щоб розпочати пошук.
+            </div>
+        }
+        else if (Model.TotalCount == 0)
+        {
+            <div class="empty-results">
+                За вашим запитом нічого не знайдено.
+                Спробуйте змінити пошуковий запит або параметри фільтрації.
+            </div>
+        }
+        else
+        {
+            <div class="similarity-note">
+                <strong>Примітка.</strong>
+                Косинусна близькість характеризує ступінь подібності
+                векторних представлень пошукового запиту та повідомлення.
+                Цей показник не є ймовірністю релевантності.
+                Значення, отримані різними методами пошуку,
+                не слід безпосередньо порівнювати між собою.
+            </div>
+
+            @foreach (var message in Model.Results)
+            {
+                resultNumber++;
+
+                <article class="result-card">
+
+                    <div class="result-meta">
+
+                        <div class="result-source">
+
+                            <span class="result-number">
+                                @resultNumber
+                            </span>
+
+                            <span class="source-name">
+                                @message.Source
+                            </span>
+
+                        </div>
+
+                        <span class="result-date">
+                            @message.PublishedAt.ToString("dd.MM.yyyy")
+                        </span>
+
+                    </div>
+
+                    <p class="result-text">@MessageTextHelper.CleanText(message.Text)</p>
+
+                    @if (Model.SimilarityScores.TryGetValue(message.Id, out var similarity))
+                    {
+                        var barWidth = (Math.Clamp(similarity, 0.0, 1.0) * 100)
+                        .ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+
+                        <div class="similarity-section">
+
+                            <div class="similarity-header">
+
+                                <span>Косинусна близькість</span>
+
+                                <span class="similarity-value">
+                                    @similarity.ToString("F4")
+                                </span>
+
+                            </div>
+
+                            <div class="similarity-track">
+
+                                <div class="similarity-fill"
+                                     style="width: @(barWidth)%;">
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </article>
+            }
+        }
+
+    </section>
+
+</div>

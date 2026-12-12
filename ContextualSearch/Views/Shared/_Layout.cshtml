@@ -1,0 +1,206 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] — ContextualSearch</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ContextualSearch.styles.css" asp-append-version="true" />
+</head>
+
+<body class="app-body">
+
+    <header class="app-header">
+
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+
+            <div class="app-nav-container">
+
+                <a class="app-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <div class="app-logo">
+                        <svg width="25" height="25"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <circle cx="10.5" cy="10.5" r="6.5" />
+                            <path d="m16 16 5 5" />
+                            <path d="M8 10.5h5M10.5 8v5" />
+
+                        </svg>
+                    </div>
+
+                    <div class="app-brand-text">
+                        <strong>ContextualSearch</strong>
+                        <span>Semantic Search &amp; OSINT</span>
+                    </div>
+
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#appNavigation"
+                        aria-controls="appNavigation"
+                        aria-expanded="false"
+                        aria-label="Відкрити меню">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+                <div class="collapse navbar-collapse"
+                     id="appNavigation">
+
+                    <ul class="navbar-nav app-nav-links">
+
+                        <li class="nav-item">
+
+                            <a class="app-nav-link @(currentController == "Home" ? "active" : "")"
+                               asp-controller="Home"
+                               asp-action="Index">
+
+                                <svg width="18" height="18"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round">
+
+                                    <circle cx="10.5" cy="10.5" r="6.5" />
+                                    <path d="m16 16 5 5" />
+
+                                </svg>
+
+                                Пошук інформації
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="app-nav-link @(currentController == "Archive" ? "active" : "")"
+                               asp-controller="Archive"
+                               asp-action="Index">
+
+                                <svg width="18" height="18"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <rect x="3" y="3" width="18" height="5" rx="1" />
+                                    <path d="M5 8v12h14V8M10 12h4" />
+
+                                </svg>
+
+                                Архів повідомлень
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="app-nav-link @(currentController == "Analytics" ? "active" : "")"
+                               asp-controller="Analytics"
+                               asp-action="Index">
+
+                                <svg width="18" height="18"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <path d="M3 3v18h18" />
+                                    <path d="M8 16v-4M13 16V8M18 16V5" />
+
+                                </svg>
+
+                                Аналіз ефективності
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main role="main" class="app-main">
+
+        @RenderBody()
+
+    </main>
+
+    <footer class="app-footer">
+
+        <div class="app-footer-container">
+
+            <div class="app-footer-info">
+
+                <strong>ContextualSearch</strong>
+
+                <p>
+                    Вебзастосунок контекстуального пошуку
+                    та аналізу інформації у відкритих джерелах.
+                </p>
+
+            </div>
+
+            <div class="app-footer-dataset">
+
+                <span>Джерело даних</span>
+
+                <strong>Aisberg Telegram News UA</strong>
+
+            </div>
+
+        </div>
+
+        <div class="app-footer-bottom">
+
+            <span>
+                &copy; 2026 ContextualSearch
+            </span>
+
+            <span>
+                Кваліфікаційна робота магістра
+            </span>
+
+        </div>
+
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

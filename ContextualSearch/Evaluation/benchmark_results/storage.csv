@@ -1,0 +1,12 @@
+﻿file,bytes
+bge_m3_embeddings.npy,12288128
+bge_m3_message_ids.npy,24128
+e5_base_embeddings.npy,9216128
+e5_base_message_ids.npy,24128
+e5_small_embeddings.npy,4608128
+e5_small_message_ids.npy,24128
+message_ids.npy,24128
+minilm_embeddings.npy,4608128
+tfidf_ids.json,16905
+tfidf_matrix.pkl,30251037
+tfidf_vectorizer.pkl,3779554

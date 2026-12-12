@@ -1,0 +1,281 @@
+﻿@using ContextualSearch.Helpers
+@model ContextualSearch.Models.ArchiveViewModel
+
+@{
+    ViewData["Title"] = "Архів повідомлень";
+}
+
+<div class="search-container">
+
+    <div class="search-header">
+        <p class="search-label">
+            CONTEXTUAL SEARCH SYSTEM
+        </p>
+
+        <h1>Архів повідомлень</h1>
+
+        <p class="search-description">
+            Перегляд та фільтрація інформаційних повідомлень
+            з відкритих джерел Aisberg Telegram News UA.
+        </p>
+    </div>
+
+    <div class="archive-statistics">
+
+        <div class="archive-stat-card">
+            <strong>@Model.DatasetCount</strong>
+            <span>Повідомлень у базі</span>
+        </div>
+
+        <div class="archive-stat-card">
+            <strong>@Model.SourceCount</strong>
+            <span>Джерел інформації</span>
+        </div>
+
+        <div class="archive-stat-card">
+            <strong>@Model.TotalCount</strong>
+            <span>За заданими фільтрами</span>
+        </div>
+
+    </div>
+
+    <form method="get"
+          asp-controller="Archive"
+          asp-action="Index"
+          class="search-panel">
+
+        <div class="filters-header">
+
+            <h3>Фільтри повідомлень</h3>
+
+            <a asp-controller="Archive"
+               asp-action="Index"
+               class="reset-filters">
+                Скинути фільтри
+            </a>
+
+        </div>
+
+        <div class="filters-grid archive-filters-grid">
+
+            <div class="filter-group">
+
+                <label for="source">
+                    Джерело інформації
+                </label>
+
+                <select id="source"
+                        name="source"
+                        class="filter-input">
+
+                    <option value="">
+                        Усі джерела
+                    </option>
+
+                    @foreach (var source in Model.AvailableSources)
+                    {
+                        <option value="@source"
+                                selected="@(Model.Source == source)">
+                            @source
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="filter-group">
+
+                <label for="dateFrom">Дата від</label>
+
+                <input type="date"
+                       id="dateFrom"
+                       name="dateFrom"
+                       value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                       class="filter-input" />
+
+            </div>
+
+            <div class="filter-group">
+
+                <label for="dateTo">Дата до</label>
+
+                <input type="date"
+                       id="dateTo"
+                       name="dateTo"
+                       value="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                       class="filter-input" />
+
+            </div>
+
+        </div>
+
+        <div class="archive-filter-actions">
+
+            <button type="submit"
+                    class="search-button">
+                Застосувати фільтри
+            </button>
+
+        </div>
+
+    </form>
+
+    <section class="results-section">
+
+        <div class="results-title">
+
+            <h2>Інформаційні повідомлення</h2>
+
+            @if (string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <span>
+                    @Model.FirstItem–@Model.LastItem
+                    із @Model.TotalCount
+                </span>
+            }
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="empty-results">
+                @Model.ErrorMessage
+            </div>
+        }
+        else if (Model.Messages.Count == 0)
+        {
+            <div class="empty-results">
+                За заданими параметрами повідомлень не знайдено.
+                Спробуйте змінити фільтри.
+            </div>
+        }
+        else
+        {
+            @foreach (var message in Model.Messages)
+            {
+                var text = MessageTextHelper.CleanText(message.Text);
+
+                <article class="result-card">
+
+                    <div class="result-meta">
+
+                        <div class="result-source">
+
+                            <span class="source-name">
+                                @message.Source
+                            </span>
+
+                        </div>
+
+                        <span class="result-date">
+                            @message.PublishedAt.ToString("dd.MM.yyyy")
+                        </span>
+
+                    </div>
+
+                    @if (text.Length > 350)
+                    {
+                        <details class="archive-message">
+
+                            <summary>
+                                <span class="archive-preview">
+                                    @text.Substring(0, 350)...
+                                </span>
+
+                                <span class="archive-read-more">
+                                    <span class="read-closed">
+                                        Читати повністю
+                                    </span>
+
+                                    <span class="read-open">
+                                        Згорнути повідомлення
+                                    </span>
+                                </span>
+                            </summary>
+
+                            <p class="result-text">@text</p>
+
+                        </details>
+                    }
+                    else
+                    {
+                        <p class="result-text">@text</p>
+                    }
+
+                </article>
+            }
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="archive-pagination"
+                     aria-label="Навігація сторінками архіву">
+
+                    @if (Model.HasPreviousPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="1"
+                           asp-route-source="@Model.Source"
+                           asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                           asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                           class="archive-page-link">
+                            «
+                        </a>
+
+                        <a asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-source="@Model.Source"
+                           asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                           asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                           class="archive-page-link">
+                            ‹
+                        </a>
+                    }
+
+                    @for (
+                                int p = Math.Max(1, Model.CurrentPage - 2);
+                                p <= Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                                p++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@p"
+                           asp-route-source="@Model.Source"
+                           asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                           asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                           class="archive-page-link @(p == Model.CurrentPage ? "active" : "")">
+                            @p
+                        </a>
+                    }
+
+                    @if (Model.HasNextPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-source="@Model.Source"
+                           asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                           asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                           class="archive-page-link">
+                            ›
+                        </a>
+
+                        <a asp-action="Index"
+                           asp-route-page="@Model.TotalPages"
+                           asp-route-source="@Model.Source"
+                           asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                           asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                           class="archive-page-link">
+                            »
+                        </a>
+                    }
+
+                </nav>
+
+                <p class="archive-page-info">
+                    Сторінка @Model.CurrentPage із @Model.TotalPages
+                </p>
+            }
+        }
+
+    </section>
+
+</div>

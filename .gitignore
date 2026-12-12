@@ -1,0 +1,15 @@
+.vs/
+.venv/
+__pycache__/
+bin/
+obj/
+*.user
+*.suo
+*.pyc
+*.pyo
+.env
+.env.*
+*.mdf
+*.ldf
+*.log
+*.pfx

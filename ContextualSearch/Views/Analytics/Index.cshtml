@@ -1,0 +1,575 @@
+﻿@{
+    ViewData["Title"] = "Аналіз ефективності";
+
+    var methods = new[]
+    {
+        new { Name = "TF-IDF", Precision = 0.253, MRR = 0.399, NDCG = 0.347, Time = 18.66 },
+        new { Name = "MiniLM", Precision = 0.380, MRR = 0.558, NDCG = 0.541, Time = 29.54 },
+        new { Name = "E5-small", Precision = 0.320, MRR = 0.571, NDCG = 0.472, Time = 28.76 },
+        new { Name = "E5-base", Precision = 0.467, MRR = 0.680, NDCG = 0.643, Time = 65.40 },
+        new { Name = "BGE-M3", Precision = 0.560, MRR = 0.617, NDCG = 0.687, Time = 207.89 }
+    };
+
+    var maxTime = System.Linq.Enumerable.Max(methods, m => m.Time);
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("uk-UA");
+}
+
+<style>
+    .analytics-page {
+        background: #111827;
+        color: #f1f5f9;
+        min-height: 100vh;
+        padding: 65px 24px;
+    }
+
+    .analytics-container {
+        max-width: 1240px;
+        margin: 0 auto;
+    }
+
+    .analytics-header {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .analytics-label {
+        color: #60a5fa;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        margin-bottom: 20px;
+    }
+
+    .analytics-header h1 {
+        font-size: 46px;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .analytics-header p {
+        color: #94a3b8;
+        font-size: 18px;
+    }
+
+    .analytics-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .analytics-stat {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 30px 15px;
+        text-align: center;
+    }
+
+        .analytics-stat strong {
+            display: block;
+            color: #93c5fd;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .analytics-stat span {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+    .analytics-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
+
+        .analytics-card h2 {
+            font-size: 23px;
+            font-weight: 650;
+            margin-bottom: 20px;
+        }
+
+        .analytics-card p {
+            color: #cbd5e1;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+    .analytics-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .analytics-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #e2e8f0;
+    }
+
+        .analytics-table th,
+        .analytics-table td {
+            padding: 18px 14px;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .analytics-table th {
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+            .analytics-table th:first-child,
+            .analytics-table td:first-child {
+                text-align: left;
+            }
+
+        .analytics-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    .recommended-row {
+        background: rgba(59, 130, 246, 0.10);
+    }
+
+    .best-value {
+        color: #86efac;
+        font-weight: 700;
+    }
+
+    .recommended-tag {
+        display: inline-block;
+        background: rgba(59, 130, 246, 0.18);
+        color: #93c5fd;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 11px;
+        margin-left: 8px;
+    }
+
+    .analytics-charts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .chart-description {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 24px;
+    }
+
+    .metric-row {
+        margin-bottom: 22px;
+    }
+
+    .metric-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 9px;
+        font-size: 14px;
+    }
+
+    .metric-value {
+        color: #93c5fd;
+        font-weight: 600;
+    }
+
+    .metric-track {
+        height: 10px;
+        background: #334155;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .metric-fill {
+        height: 100%;
+        background: #60a5fa;
+        border-radius: 10px;
+    }
+
+        .metric-fill.recommended {
+            background: #2563eb;
+        }
+
+    .analytics-conclusion {
+        border-left: 4px solid #3b82f6;
+    }
+
+        .analytics-conclusion h2 {
+            color: #93c5fd;
+        }
+
+    .analytics-note {
+        font-size: 13px;
+        color: #94a3b8 !important;
+    }
+
+    .analytics-link {
+        display: inline-block;
+        background: #3b82f6;
+        color: white;
+        padding: 13px 24px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 12px;
+    }
+
+        .analytics-link:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+    @@media (max-width: 900px) {
+        .analytics-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .analytics-charts {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .analytics-header h1 {
+            font-size: 32px;
+        }
+
+        .analytics-page {
+            padding: 35px 15px;
+        }
+
+        .analytics-card {
+            padding: 18px;
+        }
+
+        .analytics-stat strong {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<div class="analytics-page">
+    <div class="analytics-container">
+
+        <div class="analytics-header">
+            <div class="analytics-label">
+                CONTEXTUAL SEARCH SYSTEM
+            </div>
+
+            <h1>Аналіз ефективності</h1>
+
+            <p>
+                Результати порівняльного оцінювання лексичного
+                та семантичного пошуку інформації.
+            </p>
+        </div>
+
+        <div class="analytics-stats">
+
+            <div class="analytics-stat">
+                <strong>3000</strong>
+                <span>Інформаційних повідомлень</span>
+            </div>
+
+            <div class="analytics-stat">
+                <strong>15</strong>
+                <span>Тестових запитів</span>
+            </div>
+
+            <div class="analytics-stat">
+                <strong>5</strong>
+                <span>Методів пошуку</span>
+            </div>
+
+            <div class="analytics-stat">
+                <strong>531</strong>
+                <span>Оцінених пар запит–документ</span>
+            </div>
+
+        </div>
+
+        <div class="analytics-card">
+            <h2>Методика експериментального дослідження</h2>
+
+            <p>
+                Експериментальне дослідження проведено на вибірці
+                з 3000 інформаційних повідомлень набору даних
+                Aisberg Telegram News UA.
+            </p>
+
+            <p>
+                Для порівняння використано традиційний лексичний
+                метод TF-IDF та чотири моделі семантичного
+                представлення: MiniLM, E5-small, E5-base і BGE-M3.
+            </p>
+
+            <p>
+                Оцінювання здійснено за 15 інформаційними запитами
+                з використанням ручної розмітки релевантності
+                за трирівневою шкалою: 0 — нерелевантний,
+                1 — частково релевантний,
+                2 — релевантний документ.
+            </p>
+
+            <p>
+                Для оцінювання якості застосовано метрики
+                Precision@10, MRR@10 та nDCG@10.
+                Додатково визначено медіанний час виконання
+                HTTP-запитів за результатами п'яти повторних
+                вимірювань для кожного тестового запиту
+                після попереднього прогрівання пошукового сервісу.
+            </p>
+        </div>
+
+        <div class="analytics-card">
+            <h2>Порівняльні результати методів пошуку</h2>
+
+            <div class="analytics-table-wrapper">
+
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th>Метод пошуку</th>
+                            <th>P@10</th>
+                            <th>MRR@10</th>
+                            <th>nDCG@10</th>
+                            <th>Час HTTP-запиту, мс</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var method in methods)
+                        {
+                            <tr class="@(method.Name == "E5-base" ? "recommended-row" : "")">
+
+                                <td>
+                                    <strong>@method.Name</strong>
+
+                                    @if (method.Name == "E5-base")
+                                    {
+                                        <span class="recommended-tag">
+                                            Основна модель
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="@(method.Name == "BGE-M3" ? "best-value" : "")">
+                                    @method.Precision.ToString("F3", culture)
+                                </td>
+
+                                <td class="@(method.Name == "E5-base" ? "best-value" : "")">
+                                    @method.MRR.ToString("F3", culture)
+                                </td>
+
+                                <td class="@(method.Name == "BGE-M3" ? "best-value" : "")">
+                                    @method.NDCG.ToString("F3", culture)
+                                </td>
+
+                                <td class="@(method.Name == "TF-IDF" ? "best-value" : "")">
+                                    @method.Time.ToString("F2", culture)
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+
+            <p class="analytics-note" style="margin-top: 18px;">
+                Зеленим кольором позначено найкращі значення
+                відповідних показників. Час HTTP-запиту наведено
+                як медіану повторних вимірювань під час
+                експериментального дослідження.
+            </p>
+        </div>
+
+        <div class="analytics-charts">
+
+            <div class="analytics-card">
+
+                <h2>Якість ранжування</h2>
+
+                <div class="chart-description">
+                    nDCG@10 — більше значення відповідає
+                    кращій якості ранжування.
+                </div>
+
+                @foreach (var method in methods)
+                {
+                    var width = (method.NDCG * 100)
+                    .ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+
+                    <div class="metric-row">
+
+                        <div class="metric-label">
+                            <span>@method.Name</span>
+
+                            <span class="metric-value">
+                                @method.NDCG.ToString("F3", culture)
+                            </span>
+                        </div>
+
+                        <div class="metric-track">
+                            <div class="metric-fill @(method.Name == "E5-base" ? "recommended" : "")"
+                                 style="width: @(width)%;">
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+            <div class="analytics-card">
+
+                <h2>Швидкодія пошуку</h2>
+
+                <div class="chart-description">
+                    Медіанний час виконання HTTP-запиту —
+                    менше значення відповідає вищій швидкодії.
+                </div>
+
+                @foreach (var method in methods)
+                {
+                    var width = (method.Time / maxTime * 100)
+                    .ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+
+                    <div class="metric-row">
+
+                        <div class="metric-label">
+                            <span>@method.Name</span>
+
+                            <span class="metric-value">
+                                @method.Time.ToString("F2", culture) мс
+                            </span>
+                        </div>
+
+                        <div class="metric-track">
+                            <div class="metric-fill @(method.Name == "E5-base" ? "recommended" : "")"
+                                 style="width: @(width)%;">
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+        <div class="analytics-card">
+
+            <h2>Інтерпретація метрик</h2>
+
+            <p>
+                <strong>P@10 (Precision@10)</strong> —
+                частка релевантних документів серед перших
+                десяти результатів пошуку.
+            </p>
+
+            <p>
+                <strong>MRR@10 (Mean Reciprocal Rank)</strong> —
+                середнє обернене значення позиції першого
+                релевантного документа в межах перших
+                десяти результатів.
+            </p>
+
+            <p>
+                <strong>
+                    nDCG@10 (Normalized Discounted
+                    Cumulative Gain)
+                </strong> —
+                нормалізована метрика якості ранжування,
+                яка враховує ступінь релевантності
+                документів та їхні позиції у видачі.
+            </p>
+
+            <p class="analytics-note">
+                Для P@10 та MRR@10 релевантними вважалися
+                документи з оцінкою 2. Метрика nDCG@10
+                враховує градуйовані оцінки релевантності.
+            </p>
+
+        </div>
+
+        <div class="analytics-card analytics-conclusion">
+
+            <h2>Обґрунтування вибору моделі E5-base</h2>
+
+            <p>
+                За результатами експериментального дослідження
+                модель BGE-M3 продемонструвала найвищі середні
+                значення P@10 та nDCG@10, тоді як E5-base
+                забезпечила найкраще значення MRR@10.
+            </p>
+
+            <p>
+                Медіанний час виконання HTTP-запиту для E5-base
+                становив 65,40 мс, а для BGE-M3 — 207,89 мс.
+                Таким чином, медіанний час виконання HTTP-запиту
+                для E5-base був приблизно у 3,18 раза меншим,
+                ніж для BGE-M3.
+            </p>
+
+            <p>
+                За результатами бутстреп-оцінювання
+                з 5000 повторних вибірок 95% довірчий
+                інтервал різниці nDCG@10 між BGE-M3
+                та E5-base становив від −0,051 до 0,138.
+                Статистично значущої різниці за цією
+                метрикою не встановлено.
+            </p>
+
+            <p>
+                З огляду на отримані результати E5-base
+                обрано основною моделлю вебзастосунку
+                як компроміс між якістю пошуку
+                та обчислювальними витратами.
+            </p>
+
+            <p class="analytics-note">
+                Інтерпретація отриманих результатів здійснюється
+                з урахуванням обмеженої кількості тестових запитів,
+                використання одного набору даних та оцінювання
+                релевантності одним розмітником.
+                Наведені показники часу характеризують виконання
+                HTTP-запитів до пошукового сервісу та не включають
+                повний цикл формування вебсторінки.
+            </p>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="analytics-link">
+                Перейти до пошуку
+            </a>
+
+        </div>
+
+        <div class="analytics-card">
+            <h2>Джерело результатів</h2>
+
+            <p>
+                Левашова С., Андреєв М.
+                Контекстуальний пошук інформації у вебзастосунках
+                на основі її семантичного представлення.
+                MEICS-2026.
+            </p>
+
+            <p class="analytics-note">
+                Показники якості пошуку представлено в матеріалах
+                конференції MEICS-2026. Показники швидкодії отримано
+                в межах розширеного експериментального дослідження
+                кваліфікаційної роботи.
+                Повторне обчислення метрик під час відкриття
+                сторінки не здійснюється.
+            </p>
+        </div>
+
+    </div>
+</div>
